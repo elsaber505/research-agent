@@ -3,20 +3,13 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from orchestrator import run_pipeline
 
 app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 class RunRequest(BaseModel):
@@ -57,9 +50,14 @@ async def run(request: RunRequest):
     )
 
 
+_DIST = Path(__file__).parent / "web" / "dist"
+
+if _DIST.exists():
+    app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
+
 @app.get("/")
 async def index():
-    return FileResponse(Path(__file__).parent / "web" / "index.html")
+    return FileResponse(_DIST / "index.html")
 
 
 @app.get("/health")

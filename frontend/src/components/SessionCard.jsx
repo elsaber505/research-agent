@@ -29,7 +29,7 @@ export function SessionCard({ session }) {
   }, [session.log])
 
   // Auto-collapse when a newer session starts running (caller sets collapsed)
-  const statusLabel = isRunning ? 'Running…' : session.status === 'error' ? 'Error' : 'Done'
+  const statusLabel = isRunning ? (session.reconnecting ? 'Reconnecting…' : 'Running…') : session.status === 'error' ? 'Error' : 'Done'
   const statusClass = isRunning ? 'status running' : session.status === 'error' ? 'status error' : 'status done'
 
   return (

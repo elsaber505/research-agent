@@ -35,4 +35,5 @@ RUN useradd --create-home app && chown -R app /app
 USER app
 
 EXPOSE 8000
-CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8000"]
+# Without a shutdown timeout, an open progress stream blocks stopping until the run ends
+CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "5"]

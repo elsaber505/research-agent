@@ -1,9 +1,9 @@
 import json
 
 import pymupdf
-import litellm
 
 from config import STRONG_MODEL, STRONG_API_BASE
+from llm import complete
 from agents.discovery.paper import Paper
 from agents.reader.fetch import fetch_pdf
 from agents.reader.paper_summary import PaperSummary
@@ -172,7 +172,7 @@ async def read_paper(paper: Paper, query: str) -> PaperSummary:
         f"\n\nExample of the required submit_summary format:\n{_FORMAT_EXAMPLE}"
     )
 
-    response = await litellm.acompletion(
+    response = await complete(
         model=STRONG_MODEL,
         messages=[
             {"role": "system", "content": _build_system_prompt(query)},

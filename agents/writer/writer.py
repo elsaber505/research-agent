@@ -1,6 +1,5 @@
-import litellm
-
 from config import STRONG_MODEL, STRONG_API_BASE
+from llm import complete
 from agents.reader.paper_summary import PaperSummary
 
 _NUM_CTX = 65_536
@@ -78,7 +77,7 @@ async def write_report(
         f"{_format_summaries(summaries)}"
     )
 
-    response = await litellm.acompletion(
+    response = await complete(
         model=STRONG_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},

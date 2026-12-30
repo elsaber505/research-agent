@@ -1,9 +1,8 @@
 import json
 from dataclasses import dataclass
 
-import litellm
-
 from config import FAST_MODEL, FAST_API_BASE
+from llm import complete
 
 SYSTEM_PROMPT = """\
 You are a research query decomposer. Given a user's research question, break it into \
@@ -92,7 +91,7 @@ class SubQuery:
 
 
 async def decompose(query: str) -> list[SubQuery]:
-    response = await litellm.acompletion(
+    response = await complete(
         model=FAST_MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},

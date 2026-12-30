@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import Markdown from 'react-markdown'
 
-function parseMarkdown(md) {
-  return md
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/g, s => `<ul>${s}</ul>`)
-    .replace(/\n\n/g, '</p><p>')
-    .replace(/^(?!<[hula])/gm, '')
-    .trim()
-    .replace(/^(.+)$/, s => s.startsWith('<') ? s : `<p>${s}</p>`)
+// Reports quote text from papers, so treat them as untrusted. react-markdown
+// escapes raw HTML and strips unsafe link URLs; images are dropped because they
+// would make the visitor's browser contact arbitrary servers.
+const DISALLOWED = ['img']
+const COMPONENTS = {
+  a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>,
 }
 
 export function SessionCard({ session }) {
@@ -63,10 +55,11 @@ export function SessionCard({ session }) {
           {session.report && (
             <div className="report-section">
               <div className="section-label">Report</div>
-              <div
-                className="report-body"
-                dangerouslySetInnerHTML={{ __html: parseMarkdown(session.report) }}
-              />
+              <div className="report-body">
+                <Markdown disallowedElements={DISALLOWED} components={COMPONENTS}>
+                  {session.report}
+                </Markdown>
+              </div>
             </div>
           )}
         </div>

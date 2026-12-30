@@ -100,7 +100,7 @@ async def decompose(query: str) -> list[SubQuery]:
         ],
         tools=[_TOOL],
         tool_choice={"type": "function", "function": {"name": "submit_sub_queries"}},
-        api_base="http://localhost:11434",
+        api_base=FAST_API_BASE,
     )
 
     tool_calls = response.choices[0].message.tool_calls

@@ -63,9 +63,15 @@ export default function App() {
             onChange={e => setInput(e.target.value)}
             placeholder="e.g. attention mechanisms in transformer models"
             autoComplete="off"
+            aria-describedby="privacy-notice"
           />
           <button type="submit" disabled={!input.trim()}>Run</button>
         </form>
+        <p className="privacy-notice" id="privacy-notice">
+          Please don’t enter sensitive or personal information. Queries are processed
+          by Google Gemini, and Google may use them to improve its products, including
+          through human review.
+        </p>
       </footer>
     </div>
   )

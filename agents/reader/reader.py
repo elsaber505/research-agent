@@ -1,11 +1,11 @@
 import json
 
 import pymupdf
-import httpx
-import litellm
 
 from config import STRONG_MODEL, STRONG_API_BASE
+from llm import complete
 from agents.discovery.paper import Paper
+from agents.reader.fetch import fetch_pdf
 from agents.reader.paper_summary import PaperSummary
 
 _MAX_CHARS = 80_000
@@ -123,26 +123,18 @@ DOI, core claim, methodology, key findings, limitations, relevant quotes, and re
 """
 
 
-async def _fetch_pdf(url: str) -> bytes | None:
-    if not url:
-        return None
-    try:
-        async with httpx.AsyncClient(follow_redirects=True) as client:
-            response = await client.get(url, timeout=30.0)
-            response.raise_for_status()
-            return response.content
-    except Exception:
-        return None
-
-
 def _extract_text(pdf_bytes: bytes) -> str | None:
     try:
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         parts = []
+        length = 0
         for page_num, page in enumerate(doc, start=1):
             text = page.get_text()
             if text.strip():
                 parts.append(f"--- Page {page_num} ---\n{text}")
+                length += len(text)
+            if length > _MAX_CHARS:
+                break  # the rest would be truncated anyway
         full_text = "\n".join(parts)
         return full_text if full_text.strip() else None
     except Exception:
@@ -163,7 +155,7 @@ def _parse_str_list(value: object) -> list[str]:
 
 
 async def read_paper(paper: Paper, query: str) -> PaperSummary:
-    pdf_bytes = await _fetch_pdf(paper.pdf_url)
+    pdf_bytes = await fetch_pdf(paper.pdf_url)
     text = _extract_text(pdf_bytes) if pdf_bytes is not None else None
     used_full_text = text is not None
 
@@ -180,7 +172,7 @@ async def read_paper(paper: Paper, query: str) -> PaperSummary:
         f"\n\nExample of the required submit_summary format:\n{_FORMAT_EXAMPLE}"
     )
 
-    response = await litellm.acompletion(
+    response = await complete(
         model=STRONG_MODEL,
         messages=[
             {"role": "system", "content": _build_system_prompt(query)},

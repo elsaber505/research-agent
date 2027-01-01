@@ -1,8 +1,7 @@
 import json
 
-import litellm
-
 from config import FAST_MODEL, FAST_API_BASE
+from llm import complete
 from agents.decomposer.decomposer import SubQuery
 from agents.discovery.semantic_scholar import (
     search_semantic_scholar,
@@ -46,7 +45,7 @@ async def discover(sub_query: SubQuery) -> list[Paper]:
     ]
 
     for _ in range(_MAX_TURNS):
-        response = await litellm.acompletion(
+        response = await complete(
             model=FAST_MODEL,
             messages=messages,
             tools=_TOOLS,

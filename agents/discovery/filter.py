@@ -1,8 +1,7 @@
 import json
 
-import litellm
-
 from config import FAST_MODEL
+from llm import complete
 from agents.decomposer.decomposer import SubQuery
 from agents.discovery.paper import Paper
 
@@ -69,7 +68,7 @@ async def filter_papers(
 
     paper_index = {p.paper_id: p for p in papers}
 
-    response = await litellm.acompletion(
+    response = await complete(
         model=FAST_MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
